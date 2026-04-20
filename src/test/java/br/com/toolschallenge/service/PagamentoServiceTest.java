@@ -8,6 +8,7 @@ import br.com.toolschallenge.exception.TransacaoDuplicadaException;
 import br.com.toolschallenge.exception.TransacaoNaoEncontradaException;
 import br.com.toolschallenge.model.enums.StatusTransacao;
 import br.com.toolschallenge.model.enums.TipoPagamento;
+import br.com.toolschallenge.repository.PagamentoRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -23,7 +24,8 @@ class PagamentoServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new PagamentoService();
+        PagamentoRepository repository = new PagamentoRepository();
+        service = new PagamentoService(repository);
     }
 
     private TransacaoRequest criarRequest(String id) {
@@ -103,7 +105,11 @@ class PagamentoServiceTest {
         service.processarPagamento(criarRequest("id-2"));
 
         List<TransacaoResponse> lista = service.listarTransacoes();
+
         assertEquals(2, lista.size());
+        assertTrue(lista.stream().anyMatch(t -> t.getId().equals("id-1")));
+        assertTrue(lista.stream().anyMatch(t -> t.getId().equals("id-2")));
     }
 }
+
 

@@ -8,44 +8,48 @@ import br.com.toolschallenge.model.Descricao;
 import br.com.toolschallenge.model.FormaPagamento;
 import br.com.toolschallenge.model.Transacao;
 import br.com.toolschallenge.model.enums.StatusTransacao;
+import br.com.toolschallenge.repository.PagamentoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ThreadLocalRandom;
 
 @Service
 public class PagamentoService {
 
-    private final Map<String, Transacao> transacoes = new ConcurrentHashMap<>();
+    private final PagamentoRepository repository;
+
+    public PagamentoService(PagamentoRepository repository) {
+        this.repository = repository;
+    }
 
     public TransacaoResponse processarPagamento(TransacaoRequest request) {
         validarDuplicidade(request.getId());
 
         Transacao transacao = criarTransacao(request);
-        transacoes.put(transacao.getId(), transacao);
+        repository.salvar(transacao);
 
         return TransacaoResponse.from(transacao);
     }
 
     public TransacaoResponse estornarTransacao(String id) {
-        Transacao transacao = transacoes.get(id);
+        Transacao transacao = repository.buscarPorId(id);
         if (transacao == null) {
             throw new TransacaoNaoEncontradaException(id);
         }
         transacao.getDescricao().setStatus(StatusTransacao.CANCELADO);
+        repository.atualizar(transacao);
         return TransacaoResponse.from(transacao);
     }
 
     public List<TransacaoResponse> listarTransacoes() {
-        return transacoes.values().stream()
+        return repository.listarTodos().stream()
                 .map(TransacaoResponse::from)
                 .toList();
     }
 
     public TransacaoResponse consultarPorId(String id) {
-        Transacao transacao = transacoes.get(id);
+        Transacao transacao = repository.buscarPorId(id);
         if (transacao == null) {
             throw new TransacaoNaoEncontradaException(id);
         }
@@ -53,7 +57,7 @@ public class PagamentoService {
     }
 
     private void validarDuplicidade(String id) {
-        if (transacoes.containsKey(id)) {
+        if (repository.existePorId(id)) {
             throw new TransacaoDuplicadaException(id);
         }
     }

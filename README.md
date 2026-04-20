@@ -162,19 +162,25 @@ Este projeto aplica alguns **padrões de projeto** importantes para manter a org
 
 ---
 
-### 2. DTO (Data Transfer Object)
+### 2. Repository
+- O `PagamentoRepository` encapsula o acesso aos dados, simulando um banco de dados em memória com `ConcurrentHashMap`.
+- Esse padrão isola a **persistência** da lógica de negócio, permitindo que o `PagamentoService` apenas consuma métodos como `salvar`, `buscarPorId`, `listarTodos` e `atualizar`.
+
+---
+
+### 3. DTO (Data Transfer Object)
 - Classes como `TransacaoRequest` e `TransacaoResponse` são **DTOs**.
 - Elas servem para transportar dados entre camadas (entrada e saída da API), sem expor diretamente as entidades internas.
 
 ---
 
-### 3. Factory Method
-- O método `toResponse(Transacao transacao)` funciona como um **Factory Method**, pois encapsula a lógica de criação de um objeto `TransacaoResponse` a partir de uma `Transacao`.
+### 4. Factory Method
+- O método `TransacaoResponse.from(Transacao transacao)` funciona como um **Factory Method**, pois encapsula a lógica de criação de um objeto `TransacaoResponse` a partir de uma `Transacao`.
 - Isso evita duplicação de código e garante consistência na transformação de entidades em respostas.
 
 ---
 
-### 4. Strategy (utilitário de máscara de cartão)
+### 5. Strategy (utilitário de máscara de cartão)
 - O `CardUtils.maskCard` encapsula a regra de mascaramento do cartão.
 - Esse utilitário segue o princípio do **Strategy**, permitindo que a lógica de mascaramento seja isolada e facilmente substituída ou evoluída sem impactar o restante do sistema.
 
